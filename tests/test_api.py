@@ -1,4 +1,4 @@
-# Daily update: 2026-11-30
+# Daily update: 2026-12-01
 import pytest
 from httpx import ASGITransport, AsyncClient
 
