@@ -1,4 +1,4 @@
-# Daily update: 2026-12-03
+# Daily update: 2026-12-04
 from collections.abc import Sequence
 from typing import Protocol
 
