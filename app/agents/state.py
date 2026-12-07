@@ -1,4 +1,4 @@
-# Daily update: 2026-12-06
+# Daily update: 2026-12-07
 from typing import TypedDict
 
 from app.rag.schemas import RetrievedChunk
