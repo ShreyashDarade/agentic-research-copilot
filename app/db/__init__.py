@@ -1,2 +1,2 @@
-# Daily update: 2026-12-07
+# Daily update: 2026-12-08
 """Database models and repositories."""
