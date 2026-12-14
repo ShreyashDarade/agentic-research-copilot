@@ -1,4 +1,4 @@
-# Daily update: 2026-12-13
+# Daily update: 2026-12-14
 from app.rag.chunking import chunk_text
 from app.rag.embeddings import HashEmbeddingModel
 
