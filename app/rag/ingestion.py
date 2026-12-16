@@ -1,4 +1,4 @@
-# Daily update: 2026-12-15
+# Daily update: 2026-12-16
 from collections.abc import Sequence
 
 from app.rag.chunking import chunk_text
