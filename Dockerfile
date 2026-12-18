@@ -1,4 +1,4 @@
-# Daily update: 2026-12-17
+# Daily update: 2026-12-18
 FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
