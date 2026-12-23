@@ -1,0 +1,43 @@
+# Lists every change file in the order it runs. Never edit a changeset that has been applied:
+# Liquibase verifies its checksum. Add a new numbered file instead.
+databaseChangeLog:
+  - include:
+      file: changes/0001-create-research-schema.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0002-remove-alembic-leftovers.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/0003-add-llm-connections.sql
+      relativeToChangelogFile: true
+
+  # Job queue tables, copied unchanged from the pinned procrastinate package. When you upgrade
+  # it, add its new migration scripts as further changesets.
+  - changeSet:
+      id: 0004-procrastinate-3.12.0-schema
+      author: research-copilot
+      changes:
+        - sqlFile:
+            path: vendor/procrastinate-3.12.0-schema.sql
+            relativeToChangelogFile: true
+            splitStatements: false
+            stripComments: false
+      rollback:
+        - sql:
+            splitStatements: false
+            sql: |
+              DO $$
+              DECLARE object record;
+              BEGIN
+                FOR object IN SELECT tablename AS name FROM pg_tables
+                  WHERE schemaname = current_schema() AND tablename LIKE 'procrastinate\_%'
+                LOOP EXECUTE format('DROP TABLE IF EXISTS %I CASCADE', object.name); END LOOP;
+                FOR object IN SELECT p.oid::regprocedure AS name FROM pg_proc p
+                  WHERE p.pronamespace = current_schema()::regnamespace
+                    AND p.proname LIKE 'procrastinate\_%'
+                LOOP EXECUTE format('DROP FUNCTION IF EXISTS %s CASCADE', object.name); END LOOP;
+                FOR object IN SELECT t.typname AS name FROM pg_type t
+                  WHERE t.typnamespace = current_schema()::regnamespace
+                    AND t.typname LIKE 'procrastinate\_%' AND t.typtype IN ('e', 'c')
+                LOOP EXECUTE format('DROP TYPE IF EXISTS %I CASCADE', object.name); END LOOP;
+              END $$;

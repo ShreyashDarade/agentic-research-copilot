@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f0f0f" />
+    <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}' />
+    <title>{% block title %}Research runs{% endblock %} | Research Copilot</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/dashboard.css" />
+    <script src="/static/htmx.min.js" defer></script>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav__row">
+        <a class="skip-link" href="#content">Skip to content</a>
+        <a class="brand" href="/">Research Copilot</a>
+        <nav aria-label="Main">
+          <a href="/" {% if active_page == "runs" %}aria-current="page"{% endif %}>Runs</a>
+          <a href="/models" {% if active_page == "models" %}aria-current="page"{% endif %}>Models</a>
+          <a href="/status" {% if active_page == "status" %}aria-current="page"{% endif %}>Status</a>
+        </nav>
+      </div>
+    </header>
+    <main id="content" class="wrap">{% block content %}{% endblock %}</main>
+  </body>
+</html>

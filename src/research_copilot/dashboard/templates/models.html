@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Models{% endblock %}
+{% block content %}
+<h1>Models and API keys</h1>
+<p class="lead">Add a provider's API key to see the models it can use, then choose one. Keys are encrypted before they are stored.</p>
+
+<div class="providers">
+  {% for provider in providers %}
+    {% set failed = failed_provider == provider.provider %}
+    <section class="card" id="{{ provider.provider }}" aria-labelledby="{{ provider.provider }}-name">
+      <div class="section-head">
+        <h2 id="{{ provider.provider }}-name">{{ provider.label }}</h2>
+        {% if provider.is_default %}<span class="badge badge--completed">Default</span>
+        {% elif provider.connected %}<span class="badge">Connected</span>{% endif %}
+      </div>
+
+      {% if provider.connected %}
+        <p>Key ending in <span class="mono">{{ provider.api_key_hint }}</span></p>
+        <div hx-get="/models/{{ provider.provider }}/options" hx-trigger="load" hx-swap="outerHTML">
+          <p class="muted" role="status">Loading this key's models</p>
+        </div>
+      {% endif %}
+
+      <form method="post" action="/models/{{ provider.provider }}/api-key" class="form">
+        <label class="field">
+          <span>{{ "Replace the API key" if provider.connected else "API key" }}</span>
+          <input type="password" name="api_key" required autocomplete="off" spellcheck="false"
+            {% if failed %}aria-invalid="true" aria-describedby="{{ provider.provider }}-error" autofocus{% endif %} />
+        </label>
+        {% if failed %}<p id="{{ provider.provider }}-error" class="field__error" role="alert">{{ error }}</p>{% endif %}
+        <div class="btn-row">
+          <button class="btn {{ 'btn--secondary' if provider.connected else 'btn--primary' }}" type="submit">{{ "Replace key" if provider.connected else "Load models" }}</button>
+          {% if not provider.connected %}<a class="link" href="{{ provider.api_key_url }}" rel="noopener noreferrer" target="_blank">Get a key</a>{% endif %}
+        </div>
+      </form>
+
+      {% if provider.connected %}
+        <div class="btn-row">
+          {% if provider.selected_model and not provider.is_default %}
+            <form method="post" action="/models/{{ provider.provider }}/default"><button class="text-button" type="submit">Make default</button></form>
+          {% endif %}
+          <form method="post" action="/models/{{ provider.provider }}/disconnect"><button class="text-button" type="submit">Remove key</button></form>
+        </div>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

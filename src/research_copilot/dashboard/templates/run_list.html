@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="split">
+  <section aria-labelledby="new-run">
+    <h1 id="new-run">Research a topic</h1>
+    <p class="lead">You get a cited report. Each claim is checked against its source before you approve it.</p>
+
+    {% if ready_providers %}
+      <form method="post" action="/runs" class="form">
+        <label class="field">
+          <span>Topic</span>
+          <input name="topic" required minlength="3" maxlength="500" value="{{ form.topic }}"
+            {% if error %}aria-invalid="true" aria-describedby="run-error"{% endif %} />
+        </label>
+        <label class="field">
+          <span>Source URLs <small>One per line. Leave empty to search the web.</small></span>
+          <textarea name="source_urls" rows="3" inputmode="url">{{ form.source_urls }}</textarea>
+        </label>
+        <label class="field">
+          <span>Constraints <small>Optional</small></span>
+          <textarea name="constraints" rows="2" maxlength="2000">{{ form.constraints }}</textarea>
+        </label>
+        <label class="field">
+          <span>Model</span>
+          <select name="provider">
+            {% for provider in ready_providers %}
+              <option value="{{ provider.provider }}"
+                {% if form.provider == provider.provider or (not form.provider and provider.is_default) %}selected{% endif %}>
+                {{ provider.selected_model }} ({{ provider.label }})
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+        {% if error %}<p id="run-error" class="field__error" role="alert">{{ error }}</p>{% endif %}
+        <button class="btn btn--primary" type="submit">Start research</button>
+      </form>
+    {% else %}
+      <div class="card">
+        <h2>Connect a model first</h2>
+        <p>Add an API key from Anthropic, OpenAI or Google, then choose one of its models.</p>
+        <a class="btn btn--primary" href="/models">Add an API key</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="runs">
+    <h2 id="runs">Runs</h2>
+    <nav class="filters" aria-label="Filter runs by status">
+      <a href="/" {% if not selected_status %}aria-current="true"{% endif %}>All</a>
+      {% for run_status in run_statuses %}
+        <a href="/?status={{ run_status }}" {% if selected_status == run_status %}aria-current="true"{% endif %}>{{ status_labels[run_status] }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if runs %}
+      <ul class="rows">
+        {% for run in runs %}
+          <li>
+            <a class="row" href="/runs/{{ run.id }}">
+              <span class="row__title">{{ run.topic }}</span>
+              <span class="badge badge--{{ run.status }}">{{ status_labels[run.status] }}</span>
+              <span class="row__meta">
+                <time datetime="{{ run.created_at.isoformat() }}">{{ run.created_at | utc }}</time>
+                {% if run.llm_model %}<span class="mono">{{ run.llm_model }}</span>{% endif %}
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if page > 1 or has_next_page %}
+        {% set status_query = "&status=" ~ selected_status if selected_status else "" %}
+        <nav class="pager" aria-label="Pages">
+          {% if page > 1 %}<a class="link" href="/?page={{ page - 1 }}{{ status_query }}">Newer runs</a>{% endif %}
+          {% if has_next_page %}<a class="link" href="/?page={{ page + 1 }}{{ status_query }}">Older runs</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% elif selected_status %}
+      <p class="empty">No runs with the status "{{ status_labels[selected_status] }}".</p>
+    {% else %}
+      <p class="empty">No runs yet. Your first one appears here with its progress.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
