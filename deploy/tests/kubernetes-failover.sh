@@ -98,14 +98,15 @@ wait_until "Saving a file" 20 can_save
 step "The machine with the main PostgreSQL copy dies"
 old_primary=$(primary)
 machine=$(kubectl get pod "$old_primary" --output jsonpath='{.spec.nodeName}')
-saved=$(query "SELECT count(*) FROM uploaded_files")
+saved=$(query "SELECT string_agg(id, ',') FROM uploaded_files")
 died_at=$(date --utc +%FT%TZ)
 docker stop "$machine" > /dev/null
 echo "Stopped $machine with $old_primary"
 wait_until "Saving a file after failover" 240 can_save
 [ "$(primary)" != "$old_primary" ] || fail "no standby took over"
-[ "$(query "SELECT count(*) FROM uploaded_files WHERE created_at < '$died_at'")" = "$saved" ] || fail "saved files were lost"
-echo "$(primary) took over and all $saved files are still there"
+lost=$(query "SELECT count(*) FROM unnest(string_to_array('$saved', ',')) AS file(id) WHERE id NOT IN (SELECT id FROM uploaded_files)")
+[ "$lost" = 0 ] || fail "$lost of these files were lost: $saved"
+echo "$(primary) took over and still has every file: $saved"
 wait_until "Searching passages" 60 passages
 wait_until "A worker finishing a job" 240 worker_finished_job_since "$died_at"
 docker start "$machine" > /dev/null
