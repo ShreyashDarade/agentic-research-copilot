@@ -7,6 +7,7 @@ from app.agents.workflow.state import (
     DraftClaim,
     ResearchState,
     WorkflowServices,
+    list_open_questions,
 )
 
 
@@ -21,7 +22,7 @@ async def extract_claims(state: ResearchState, runtime: Runtime[WorkflowServices
             {
                 "limit": limit,
                 "topic": state["topic"],
-                "questions": format_list(state["questions"]),
+                "questions": format_list(list_open_questions(state)),
                 "evidence": format_evidence(state["evidence"]),
             }
         )

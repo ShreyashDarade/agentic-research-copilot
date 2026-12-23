@@ -181,6 +181,7 @@ blockquote footer { margin-top: 8px; font-size: 14px; }
 .downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
 .downloads .link { display: inline-flex; align-items: center; min-height: 44px; }
 .follow-ups { margin-top: 48px; }
+.follow-ups h2 { margin-bottom: 16px; }
 .evidence-heading { margin: 48px 0 16px; }
 blockquote + blockquote { margin-top: 16px; }
 

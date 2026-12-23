@@ -16,7 +16,7 @@
     {% if run.constraints %}<p class="measure">Constraints: {{ run.constraints }}</p>{% endif %}
   </header>
 
-  {% if is_working and not run.draft_report %}
+  {% if is_working %}
     {% set step_names = workflow_steps.keys() | list %}
     {% set current = step_names.index(run.current_step) if run.current_step in step_names else -1 %}
     <ol class="steps" aria-label="Research steps">
@@ -97,7 +97,7 @@
 
         {% if run.evidence %}
           <details>
-            <summary>Show all {{ run.evidence | length }} evidence passages</summary>
+            <summary>Show all evidence passages ({{ run.evidence | length }})</summary>
             {% for passage in run.evidence %}{% include "evidence_passage.html" %}{% endfor %}
           </details>
         {% endif %}

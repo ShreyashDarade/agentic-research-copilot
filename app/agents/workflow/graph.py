@@ -27,7 +27,8 @@ def _is_malformed_model_output(error: Exception) -> bool:
 
 
 def _choose_next_step(state: ResearchState) -> str:
-    return "write_report" if state["decision"] == "revise" else END
+    # A change request can need facts that the first draft left out, so evidence comes first.
+    return "retrieve_evidence" if state["decision"] == "revise" else END
 
 
 def build_research_graph(checkpointer: BaseCheckpointSaver[Any]) -> ResearchGraph:
@@ -50,5 +51,5 @@ def build_research_graph(checkpointer: BaseCheckpointSaver[Any]) -> ResearchGrap
     graph.add_edge("extract_claims", "verify_claims")
     graph.add_edge("verify_claims", "write_report")
     graph.add_edge("write_report", "review_report")
-    graph.add_conditional_edges("review_report", _choose_next_step, ["write_report", END])
+    graph.add_conditional_edges("review_report", _choose_next_step, ["retrieve_evidence", END])
     return graph.compile(checkpointer=checkpointer)

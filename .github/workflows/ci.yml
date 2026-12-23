@@ -98,9 +98,8 @@ jobs:
           cluster_name: ${{ env.CLUSTER_NAME }}
       - name: Build the images
         run: |
-          docker build --tag research-copilot:test . &
-          docker build --tag research-copilot-migrations:test ./migrations &
-          wait
+          docker build --tag research-copilot-migrations:test ./migrations
+          docker build --tag research-copilot:test .
           kind load docker-image research-copilot:test research-copilot-migrations:test --name "$CLUSTER_NAME"
       - name: Break it
         run: bash deploy/tests/kubernetes-failover.sh

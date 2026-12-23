@@ -57,6 +57,13 @@ class ResearchState(TypedDict, total=False):
     final_report: str | None
 
 
+def list_open_questions(state: ResearchState) -> list[str]:
+    """The research questions, plus what the reviewer asked for in the latest change request."""
+    if state.get("decision") == "revise" and state["feedback"]:
+        return [*state["questions"], state["feedback"]]
+    return state["questions"]
+
+
 @dataclass(frozen=True)
 class WorkflowServices:
     """Dependencies LangGraph hands to each step through its runtime context."""
