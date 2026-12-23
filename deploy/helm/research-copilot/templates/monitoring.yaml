@@ -1,0 +1,25 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  {{- .Files.Get "files/alerts.yml" | nindent 2 }}
+{{- range $component, $port := dict "api" "http" "worker" "metrics" }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ $.Release.Name }}-{{ $component }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "app.labels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $component }}
+  podMetricsEndpoints:
+    - port: {{ $port }}
+      relabelings:
+        # The alert rules use the same job names as Docker Compose.
+        - {targetLabel: job, replacement: {{ $component }}}
+{{- end }}
+{{- end }}

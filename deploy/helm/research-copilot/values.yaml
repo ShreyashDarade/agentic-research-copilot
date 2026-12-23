@@ -1,0 +1,48 @@
+image:
+  repository: ghcr.io/shreyashdarade/agentic-research-copilot
+  tag: latest
+  pullPolicy: IfNotPresent
+migrationImage:
+  repository: ghcr.io/shreyashdarade/agentic-research-copilot-migrations
+  tag: latest
+
+# Secret with ENCRYPTION_KEY, AUTH_USERNAME and AUTH_PASSWORD. Create it before installing.
+appSecret: research-copilot
+# Secret that CloudNativePG creates for the cluster in deploy/kubernetes/postgres.yaml.
+databaseSecret: postgres-app
+
+qdrant:
+  url: http://qdrant:6333
+  replicationFactor: 2
+
+api:
+  replicas: 2
+  maxReplicas: 6
+  targetCpuPercent: 70
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 1Gi}
+
+worker:
+  replicas: 2
+  concurrency: 2
+  resources:
+    requests: {cpu: 200m, memory: 768Mi}
+    limits: {memory: 2Gi}
+
+# Leave the host empty to skip the Ingress.
+ingress:
+  host: ""
+  className: nginx
+  tlsSecret: ""
+
+backup:
+  schedule: "17 2 * * *"
+  keepDays: 14
+  # From deploy/kubernetes/backup-volume.yaml. It stays when the app is uninstalled.
+  volumeClaim: research-backups
+
+# Needs the Prometheus Operator, for example from kube-prometheus-stack.
+monitoring:
+  enabled: false
+  alertmanagerUrl: ""

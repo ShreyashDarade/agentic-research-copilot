@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{{ run.topic }}</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/dashboard.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>{{ run.topic }}</h1>
+      <p class="lead">An AI-written report that a person approved. Each citation links to its evidence.</p>
+      <article class="report">{{ run.final_report | markdown }}</article>
+      <h2 class="evidence-heading">Evidence</h2>
+      {% for passage in run.evidence %}{% include "evidence_passage.html" %}{% endfor %}
+    </main>
+  </body>
+</html>

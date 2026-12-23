@@ -1,0 +1,25 @@
+# Three PostgreSQL copies on different machines, managed by the CloudNativePG operator. Every
+# commit reaches two of them, and a standby takes over automatically.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:18-minimal-trixie
+  storage:
+    size: 10Gi
+  bootstrap:
+    initdb:
+      database: research
+      owner: research
+  postgresql:
+    synchronous:
+      method: any
+      number: 1
+      dataDurability: required
+      failoverQuorum: true
+  affinity:
+    podAntiAffinityType: required
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}

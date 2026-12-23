@@ -1,0 +1,37 @@
+name: Publish Images
+
+# Builds the images that the Helm chart installs. Run it by hand or push a tag such as v0.3.0.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Build and Push
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - context: .
+            suffix: ""
+          - context: ./migrations
+            suffix: -migrations
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sign in to the GitHub registry
+        run: echo "${{ github.token }}" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+      - name: Build and push
+        env:
+          CONTEXT: ${{ matrix.context }}
+          SUFFIX: ${{ matrix.suffix }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}$SUFFIX"
+          docker build --tag "$image:${GITHUB_REF_NAME//\//-}" --tag "$image:latest" "$CONTEXT"
+          docker push --all-tags "$image"

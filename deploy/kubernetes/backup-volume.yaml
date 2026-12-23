@@ -1,0 +1,11 @@
+# Holds the nightly database backups. It is not part of the Helm chart, so uninstalling the app
+# keeps the backups.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: research-backups
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi

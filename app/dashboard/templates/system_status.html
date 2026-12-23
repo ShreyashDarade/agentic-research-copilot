@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}System status{% endblock %}
+{% block content %}
+<h1>System status</h1>
+<p class="lead">
+  {% if health.ready and health.worker %}Every part of the app is running.
+  {% elif health.ready %}The app is running, but no worker is processing research runs.
+  {% else %}Part of the app cannot be reached, so research runs will fail.{% endif %}
+</p>
+<dl class="checks">
+  {% for name, purpose, is_up in (
+    ("PostgreSQL", "Runs, reports, keys and the job queue", health.database),
+    ("Research worker", "Processes queued runs", health.worker),
+    ("Qdrant", "Finds evidence in the collected sources", health.vector_store),
+    ("Cache", "Speeds up searches and shares rate limits. The app works without it", health.cache),
+  ) if is_up is not none %}
+    <div>
+      <dt>{{ name }}<small>{{ purpose }}</small></dt>
+      <dd><span class="badge badge--{{ 'completed' if is_up else 'failed' }}">{{ "Running" if is_up else "Not reachable" }}</span></dd>
+    </div>
+  {% endfor %}
+</dl>
+{% if alerts is not none %}
+  <h2>Alerts</h2>
+  {% for alert in alerts %}
+    <div class="claim">
+      <span class="badge badge--{{ 'failed' if alert.severity == 'critical' else 'awaiting_approval' }}">{{ alert.severity | capitalize }}</span>
+      <h3>{{ alert.summary }}</h3>
+      <p>{{ alert.description }}</p>
+    </div>
+  {% else %}<p>No active alerts.</p>{% endfor %}
+{% endif %}
+<p class="btn-row"><a class="link" href="/docs">Open the API reference</a></p>
+{% endblock %}

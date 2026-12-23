@@ -11,6 +11,12 @@ dependencies = [
     "nh3>=0.3.8",
     "prometheus-fastapi-instrumentator>=8.1",
     "slowapi>=0.1.10",
+    # Report export: both packages include their own converter program
+    "pypandoc-binary>=1.15",
+    "typst>=0.14",
+    # Cache and shared rate limits
+    "cashews[redis]>=7.6",
+    "redis>=7,<8",
     # Settings and logging
     "pydantic-settings>=2.12",
     "structlog>=26.1",
@@ -39,8 +45,8 @@ dependencies = [
 ]
 
 [project.scripts]
-research-api = "research_copilot.api.server:run"
-research-worker = "research_copilot.worker.main:run"
+research-api = "app.main:run"
+research-worker = "app.worker.main:run"
 
 [dependency-groups]
 dev = [
@@ -51,6 +57,10 @@ dev = [
 [build-system]
 requires = ["uv_build>=0.10,<0.15"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""
 
 [tool.ruff]
 line-length = 100
@@ -67,3 +77,7 @@ select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
 strict = true
+
+[[tool.mypy.overrides]]
+module = ["pypandoc"]
+ignore_missing_imports = true

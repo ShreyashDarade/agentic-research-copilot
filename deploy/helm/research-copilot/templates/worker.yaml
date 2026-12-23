@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-worker
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      {{- include "app.labels" . | nindent 6 }}
+      app.kubernetes.io/component: worker
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels:
+        {{- include "app.labels" . | nindent 8 }}
+        app.kubernetes.io/component: worker
+    spec:
+      {{- include "app.scheduling" (dict "root" . "component" "worker") | nindent 6 }}
+      securityContext:
+        {{- include "app.podSecurity" . | nindent 8 }}
+      # Another worker continues an interrupted run from its last saved step.
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: worker
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [research-worker]
+          securityContext:
+            {{- include "app.containerSecurity" . | nindent 12 }}
+          ports:
+            - {name: metrics, containerPort: 9100}
+          envFrom:
+            - secretRef: {name: {{ .Values.appSecret }}}
+          env:
+            {{- include "app.environment" . | nindent 12 }}
+            - {name: WORKER_CONCURRENCY, value: {{ .Values.worker.concurrency | quote }}}
+          startupProbe:
+            httpGet: {path: /, port: metrics}
+            periodSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /, port: metrics}
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: {path: /, port: metrics}
+            periodSeconds: 20
+            timeoutSeconds: 10
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}-worker
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "app.labels" . | nindent 6 }}
+      app.kubernetes.io/component: worker

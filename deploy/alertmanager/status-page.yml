@@ -1,0 +1,16 @@
+# Alerts appear only on the app's Status page.
+route:
+  receiver: default
+  group_by: [alertname]
+  group_wait: 10s
+  repeat_interval: 4h
+
+inhibit_rules:
+  # A critical outage already explains the warning about a missing copy.
+  - source_matchers: [alertname="ApiDown"]
+    target_matchers: [alertname="ApiCopyMissing"]
+  - source_matchers: [alertname="WorkersDown"]
+    target_matchers: [alertname="WorkerCopyMissing"]
+
+receivers:
+  - name: default
