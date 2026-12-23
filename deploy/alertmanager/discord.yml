@@ -1,0 +1,21 @@
+# Alerts also go to Discord. Set ALERT_WEBHOOK_URL to a channel webhook.
+route:
+  receiver: default
+  group_by: [alertname]
+  group_wait: 10s
+  repeat_interval: 4h
+
+inhibit_rules:
+  # A critical outage already explains the warning about a missing copy.
+  - source_matchers: [alertname="ApiDown"]
+    target_matchers: [alertname="ApiCopyMissing"]
+  - source_matchers: [alertname="WorkersDown"]
+    target_matchers: [alertname="WorkerCopyMissing"]
+
+receivers:
+  - name: default
+    discord_configs:
+      - webhook_url_file: /run/alert_webhook_url
+        send_resolved: true
+        title: "{{ .CommonAnnotations.summary }}"
+        message: "{{ .CommonAnnotations.description }}"

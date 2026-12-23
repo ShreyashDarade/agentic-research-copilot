@@ -41,3 +41,7 @@ databaseChangeLog:
                     AND t.typname LIKE 'procrastinate\_%' AND t.typtype IN ('e', 'c')
                 LOOP EXECUTE format('DROP TYPE IF EXISTS %I CASCADE', object.name); END LOOP;
               END $$;
+
+  - include:
+      file: changes/0005-add-research-options.sql
+      relativeToChangelogFile: true

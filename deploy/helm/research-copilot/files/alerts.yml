@@ -1,0 +1,76 @@
+# Alert rules for Docker Compose and Kubernetes.
+groups:
+  - name: availability
+    rules:
+      - alert: ApiDown
+        expr: absent(up{job="api"} == 1)
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: The API is down
+          description: No API copy answers. Check the API logs.
+      - alert: ApiCopyMissing
+        expr: count(up{job="api"} == 1) < 2
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Only one API copy is running
+          description: The app works, but the next failure takes it down.
+      - alert: WorkersDown
+        expr: absent(up{job="worker"} == 1)
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: No worker is running
+          description: New runs stay queued until a worker starts. Check the worker logs.
+      - alert: WorkerCopyMissing
+        expr: count(up{job="worker"} == 1) < 2
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Only one worker is running
+          description: Runs continue, more slowly. The next failure stops them.
+      - alert: DependencyDown
+        expr: min by (name) (research_dependency_up) == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.name }} cannot be reached"
+          description: Without the cache the app is slower. Without the others, runs fail.
+  - name: quality-of-service
+    rules:
+      - alert: ApiErrors
+        expr: >-
+          sum(rate(http_requests_total{job="api", status="5xx"}[5m]))
+          / sum(rate(http_requests_total{job="api"}[5m])) > 0.01
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: More than 1% of API requests fail
+          description: "{{ $value | humanizePercentage }} of requests returned a server error."
+      - alert: ApiSlow
+        expr: >-
+          histogram_quantile(0.95, sum by (le)
+          (rate(http_request_duration_highr_seconds_bucket{job="api"}[5m]))) > 2
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: The API is slow
+          description: "5% of requests take longer than {{ $value | humanizeDuration }}."
+      - alert: RunsWaitTooLong
+        expr: max(research_oldest_queued_job_seconds) > 300
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Research runs wait too long
+          description: The oldest job has waited over 5 minutes. Add workers.
+      - alert: RunsFailing
+        expr: >-
+          sum(increase(research_run_outcomes_total{status="failed"}[1h]))
+          / sum(increase(research_run_outcomes_total[1h])) > 0.1
+          and sum(increase(research_run_outcomes_total[1h])) > 5
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: More than 10% of research runs fail
+          description: Open a failed run to see the reason. Check the provider's API key and limits.

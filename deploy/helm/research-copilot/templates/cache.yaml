@@ -1,0 +1,47 @@
+# One copy is enough: the app keeps working without the cache, and Kubernetes restarts it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-cache
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: cache
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "app.labels" . | nindent 6 }}
+      app.kubernetes.io/component: cache
+  template:
+    metadata:
+      labels:
+        {{- include "app.labels" . | nindent 8 }}
+        app.kubernetes.io/component: cache
+    spec:
+      {{- include "app.scheduling" (dict "root" . "component" "cache") | nindent 6 }}
+      securityContext:
+        {{- include "app.podSecurity" . | nindent 8 }}
+      containers:
+        - name: valkey
+          image: valkey/valkey:9-alpine
+          args: [valkey-server, --save, "", --maxmemory, 128mb, --maxmemory-policy, allkeys-lru]
+          securityContext:
+            {{- include "app.containerSecurity" . | nindent 12 }}
+          ports:
+            - {name: redis, containerPort: 6379}
+          readinessProbe:
+            exec: {command: [valkey-cli, ping]}
+          resources:
+            requests: {cpu: 25m, memory: 64Mi}
+            limits: {memory: 192Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-cache
+spec:
+  selector:
+    {{- include "app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: cache
+  ports:
+    - {name: redis, port: 6379, targetPort: redis}

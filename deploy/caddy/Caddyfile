@@ -1,0 +1,21 @@
+# Load balancer in front of the API copies. Set SITE_ADDRESS to your domain to get HTTPS
+# with an automatic certificate.
+{$SITE_ADDRESS:":80"} {
+	# Metrics are for Prometheus inside the network only.
+	respond /metrics 404
+
+	reverse_proxy {
+		# Asks Docker for the current API copies, so scaling needs no change here.
+		dynamic a api 8000 {
+			refresh 2s
+		}
+		lb_policy least_conn
+		# If one copy cannot be reached, try another one for up to 10 seconds.
+		lb_try_duration 10s
+		lb_try_interval 100ms
+		fail_duration 5s
+		transport http {
+			dial_timeout 1s
+		}
+	}
+}

@@ -23,7 +23,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --locked
       - run: uv run ruff check .
-      - run: uv run mypy src
+      - run: uv run mypy app
 
   database-migrations:
     name: Apply and Roll Back Migrations
@@ -55,18 +55,59 @@ jobs:
       - run: liquibase lpm add postgresql --global
       - run: liquibase update-testing-rollback
 
-  docker-images:
-    name: Build and Start with Docker Compose
+  compose-failover:
+    name: Docker Compose Survives Failures
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - name: Start every service and wait until the API is ready
+      - name: Check the monitoring files
+        run: |
+          docker run --rm --entrypoint promtool --volume "$PWD/deploy:/deploy" prom/prometheus:v3.17.0 \
+            check rules /deploy/helm/research-copilot/files/alerts.yml
+          for channel in status-page slack discord; do
+            docker run --rm --entrypoint amtool --volume "$PWD/deploy:/deploy" prom/alertmanager:v0.35.1 \
+              check-config "/deploy/alertmanager/$channel.yml"
+          done
+      - name: Start every service
         run: |
           key=$(python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())")
           echo "ENCRYPTION_KEY=$key" > .env
-          docker compose up --build --detach --wait api worker
-          curl --fail http://localhost:8000/health/ready
+          docker compose up --build --detach --wait load-balancer worker prometheus alertmanager
+      - name: Break it
+        run: bash deploy/tests/compose-failover.sh
       - name: Show logs after a failure
         if: failure()
-        run: docker compose logs
+        run: docker compose logs --tail 200
+
+  kubernetes-failover:
+    name: Kubernetes Survives Failures
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CLUSTER_NAME: failover
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v4
+        with:
+          version: v4.3.3
+      - uses: helm/kind-action@v1.15.2
+        with:
+          version: v0.33.0
+          config: deploy/tests/kind-cluster.yaml
+          cluster_name: ${{ env.CLUSTER_NAME }}
+      - name: Build the images
+        run: |
+          docker build --tag research-copilot:test . &
+          docker build --tag research-copilot-migrations:test ./migrations &
+          wait
+          kind load docker-image research-copilot:test research-copilot-migrations:test --name "$CLUSTER_NAME"
+      - name: Break it
+        run: bash deploy/tests/kubernetes-failover.sh
+      - name: Show logs after a failure
+        if: failure()
+        run: |
+          kubectl get pods --all-namespaces --output wide
+          for component in api worker; do
+            kubectl logs --selector "app.kubernetes.io/component=$component" --tail 80 --prefix || true
+          done

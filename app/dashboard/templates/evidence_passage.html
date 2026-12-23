@@ -1,0 +1,8 @@
+<blockquote id="{{ anchor }}{{ passage.evidence_id }}">
+  <p>{{ passage.text }}</p>
+  <footer>
+    <span class="mono">{{ passage.evidence_id }}</span>
+    {% if passage.source_url.startswith("http") %}<a class="link" href="{{ passage.source_url }}" rel="noopener noreferrer" target="_blank">{{ passage.source_title }}</a>
+    {% else %}{{ passage.source_title }}{% endif %}
+  </footer>
+</blockquote>

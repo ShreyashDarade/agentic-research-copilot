@@ -1,0 +1,52 @@
+# Daily copy of the database on a volume of its own. Restore one with:
+#   pg_restore --clean --if-exists --dbname="$DATABASE_URL" /backups/<file>
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-backups
+  annotations:
+    # Uninstalling the app must not delete the backups.
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: {{ .Values.backup.storage }}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-backup
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            fsGroup: 70
+          containers:
+            - name: backup
+              image: postgres:18-alpine
+              command: [sh, -ec]
+              args:
+                - |
+                  file="/backups/research-$(date -u +%Y%m%dT%H%M%SZ).dump"
+                  pg_dump --format=custom --file="$file.partial" "$DATABASE_URL"
+                  pg_restore --list "$file.partial" > /dev/null
+                  mv "$file.partial" "$file"
+                  find /backups -name '*.dump' -mtime +{{ .Values.backup.keepDays }} -delete
+                  ls -l /backups
+              env:
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef: {name: {{ .Values.databaseSecret }}, key: uri}
+              volumeMounts:
+                - {name: backups, mountPath: /backups}
+          volumes:
+            - name: backups
+              persistentVolumeClaim: {claimName: {{ .Release.Name }}-backups}

@@ -1,0 +1,29 @@
+# Applies the Liquibase changelog before every install and upgrade. If it fails, the old
+# version keeps running.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migrate
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 5
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: liquibase
+          image: "{{ .Values.migrationImage.repository }}:{{ .Values.migrationImage.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: [update]
+          env:
+            - name: LIQUIBASE_COMMAND_URL
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.databaseSecret }}, key: jdbc-uri}
+            - name: LIQUIBASE_COMMAND_USERNAME
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.databaseSecret }}, key: username}
+            - name: LIQUIBASE_COMMAND_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.databaseSecret }}, key: password}
