@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ run.topic }}{% endblock %}
+{% block content %}
+<a class="link" href="/">All runs</a>
+{% include "run_progress.html" %}
+{% endblock %}

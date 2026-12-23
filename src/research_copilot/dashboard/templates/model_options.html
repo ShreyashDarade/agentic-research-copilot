@@ -1,0 +1,16 @@
+{% if error %}
+  <p class="field__error" role="alert">{{ error }}</p>
+{% else %}
+  <form method="post" action="/models/{{ provider.provider }}/model" class="form">
+    <label class="field">
+      <span>Model <small>{{ models | length }} work with this key</small></span>
+      <select name="model" required>
+        {% if not provider.selected_model %}<option value="" selected disabled>Choose a model</option>{% endif %}
+        {% for model in models %}
+          <option value="{{ model }}" {% if model == provider.selected_model %}selected{% endif %}>{{ model }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn {{ 'btn--secondary' if provider.selected_model else 'btn--primary' }}" type="submit">Use this model</button>
+  </form>
+{% endif %}

@@ -1,0 +1,38 @@
+name: Daily Commit
+
+# One run adds a single trailing space to 10-20 random files; the next run removes it.
+
+on:
+  schedule:
+    # Off the hour: GitHub delays or drops scheduled runs when load peaks at :00.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-commit
+  cancel-in-progress: false
+
+jobs:
+  toggle-trailing-space:
+    name: Toggle Trailing Space
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Add or remove the trailing space
+        run: python3 .github/scripts/toggle_trailing_space.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit -m "Daily repository refresh $(date -u +%F)"
+          git pull --rebase
+          git push

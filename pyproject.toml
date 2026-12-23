@@ -1,57 +1,56 @@
-# Daily update: 2026-12-23
 [project]
-name = "agentic-research-assistant"
-version = "0.1.0"
-description = "Production-style agentic research assistant with LangGraph, RAG, claim verification, and human approval."
+name = "research-copilot"
+version = "0.2.0"
+description = "Agentic research copilot: collects sources, verifies claims against evidence, and waits for human approval."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "alembic",
-    "asyncpg",
-    "beautifulsoup4",
-    "deepagents",
-    "fastapi[standard]",
-    "greenlet",
-    "httpx",
-    "jinja2",
-    "langchain",
-    "langchain-community",
-    "langchain-core",
-    "langchain-openai",
-    "langgraph",
-    "langsmith",
-    "pydantic-settings",
-    "pypdf",
-    "python-multipart",
-    "qdrant-client",
-    "sqlalchemy[asyncio]",
-    "structlog",
-    "uvicorn[standard]",
-]
-
-[dependency-groups]
-dev = [
-    "mypy",
-    "pytest",
-    "pytest-asyncio",
-    "pytest-cov",
-    "respx",
-    "ruff",
+    # Web API and dashboard
+    "fastapi[standard]>=0.168",
+    "markdown-it-py>=4.4",
+    "nh3>=0.3.8",
+    "prometheus-fastapi-instrumentator>=8.1",
+    "slowapi>=0.1.10",
+    # Settings and logging
+    "pydantic-settings>=2.12",
+    "structlog>=26.1",
+    # PostgreSQL: one driver for SQLAlchemy, the job queue and the checkpointer
+    "psycopg[binary,pool]>=3.3",
+    "sqlalchemy[asyncio]>=2.1",
+    # Exact pin: the matching schema is vendored in migrations/vendor
+    "procrastinate==3.12.0",
+    # Research workflow and the LLM provider factory
+    "cryptography>=46",
+    "deepagents>=0.7.56,<0.8",
+    "langchain>=1.7",
+    "langchain-anthropic>=1.4",
+    "langchain-google-genai>=4.6",
+    "langchain-openai>=1.3",
+    "langgraph>=1.3",
+    "langgraph-checkpoint-postgres>=3.3",
+    # Page fetching and retrieval
+    "fastembed>=0.10",
+    "httpx>=0.28.1,<1",
+    "httpx-secure>=2.0.5,<3",
+    "langchain-qdrant>=1.2",
+    "langchain-text-splitters>=1.2",
+    "pypdf>=7.4",
+    "trafilatura>=2.4",
 ]
 
 [project.scripts]
-agentic-research-api = "app.main:main"
+research-api = "research_copilot.api.server:run"
+research-worker = "research_copilot.worker.main:run"
 
-[tool.uv]
-package = false
-
-[tool.pytest.ini_options]
-asyncio_mode = "auto"
-testpaths = ["tests"]
-pythonpath = ["."]
-filterwarnings = [
-    "ignore::DeprecationWarning",
+[dependency-groups]
+dev = [
+    "mypy>=2.5",
+    "ruff>=0.17",
 ]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.15"]
+build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 100
@@ -59,15 +58,12 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC", "S"]
-ignore = [
-    "S101",
-    "S104",
-]
+
+[tool.ruff.lint.per-file-ignores]
+# Runs only in GitHub Actions: calls git from PATH and picks files at random, not for security.
+".github/scripts/*" = ["S311", "S607"]
 
 [tool.mypy]
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
 strict = true
-warn_unused_ignores = true
-warn_return_any = true
-exclude = ["alembic/"]

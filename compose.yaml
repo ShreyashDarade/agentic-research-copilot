@@ -1,0 +1,83 @@
+# `docker compose up --build` starts everything. Copy .env.example to .env first.
+x-app: &app
+  build: .
+  environment: &app-environment
+    ENVIRONMENT: ${ENVIRONMENT:-local}
+    ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set ENCRYPTION_KEY in .env}
+    AUTH_USERNAME: ${AUTH_USERNAME:-}
+    AUTH_PASSWORD: ${AUTH_PASSWORD:-}
+    DATABASE_URL: postgresql://research:${POSTGRES_PASSWORD:-research}@postgres:5432/research
+    QDRANT_URL: http://qdrant:6333
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    qdrant:
+      condition: service_healthy
+
+services:
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  worker:
+    <<: *app
+    command: ["research-worker"]
+
+  # Applies the Liquibase changelog, then exits.
+  migrate:
+    build: ./migrations
+    command: ["update"]
+    environment:
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/research
+      LIQUIBASE_COMMAND_USERNAME: research
+      LIQUIBASE_COMMAND_PASSWORD: ${POSTGRES_PASSWORD:-research}
+      LIQUIBASE_COMMAND_CHANGELOG_FILE: root-changelog.yaml
+      LIQUIBASE_ANALYTICS_ENABLED: "false"
+    volumes:
+      - ./migrations:/liquibase/changelog:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: research
+      POSTGRES_USER: research
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-research}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18 images keep their data one level higher than earlier versions.
+      - postgres18_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U research -d research"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    # Matches the qdrant-client version that langchain-qdrant supports.
+    image: qdrant/qdrant:v1.15.5
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      # The image contains neither curl nor wget.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres18_data:
+  qdrant_data:
