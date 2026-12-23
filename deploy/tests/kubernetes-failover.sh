@@ -52,6 +52,7 @@ for kind in prometheusrules podmonitors; do
   kubectl apply --server-side --filename "https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.83.0/example/prometheus-operator-crd/monitoring.coreos.com_$kind.yaml" > /dev/null
 done
 wait_until "PostgreSQL operator" 120 kubectl apply --filename "$here/../kubernetes/postgres.yaml"
+kubectl apply --filename "$here/../kubernetes/backup-volume.yaml"
 helm repo add qdrant https://qdrant.github.io/qdrant-helm > /dev/null
 helm upgrade --install qdrant qdrant/qdrant --version 1.15.5 --values "$here/../kubernetes/qdrant-values.yaml" > /dev/null
 kubectl run probe --image curlimages/curl:8.17.0 --overrides "{\"spec\": {\"nodeName\": \"$cluster-control-plane\"}}" --command -- sleep infinity

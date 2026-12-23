@@ -2,6 +2,8 @@
 
 import asyncio
 import sys
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from prometheus_client import start_http_server
@@ -19,9 +21,32 @@ from app.worker.metrics import publish_system_metrics
 from app.worker.queue import job_queue
 
 
+async def _try_lock(connection: AsyncConnection[DictRow]) -> bool:
+    cursor = await connection.execute(
+        "SELECT pg_try_advisory_lock(hashtext('worker-setup')) AS is_locked"
+    )
+    row = await cursor.fetchone()
+    return row is not None and bool(row["is_locked"])
+
+
+@asynccontextmanager
+async def _one_worker_at_a_time(
+    pool: AsyncConnectionPool[AsyncConnection[DictRow]],
+) -> AsyncIterator[None]:
+    """Workers that start together would otherwise create the same tables at the same time."""
+    async with pool.connection() as connection:
+        # Asks repeatedly instead of waiting inside one statement: LangGraph creates indexes
+        # with CONCURRENTLY, which would wait for that statement, and both would wait forever.
+        while not await _try_lock(connection):  # noqa: ASYNC110 - the state is in PostgreSQL
+            await asyncio.sleep(0.5)
+        try:
+            yield
+        finally:
+            await connection.execute("SELECT pg_advisory_unlock(hashtext('worker-setup'))")
+
+
 async def work() -> None:
     settings = get_settings()
-    evidence_store = await asyncio.to_thread(EvidenceStore.connect, settings)
     checkpoint_pool: AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
         str(settings.database_url),
         open=False,
@@ -31,8 +56,10 @@ async def work() -> None:
     )
     async with checkpoint_pool, job_queue.open_async():
         checkpointer = AsyncPostgresSaver(checkpoint_pool)
-        # LangGraph versions its own checkpoint tables; Liquibase manages all others.
-        await checkpointer.setup()
+        async with _one_worker_at_a_time(checkpoint_pool):
+            # LangGraph versions its own checkpoint tables; Liquibase manages all others.
+            await checkpointer.setup()
+            evidence_store = await asyncio.to_thread(EvidenceStore.connect, settings)
         resources = WorkerResources(
             graph=build_research_graph(checkpointer), evidence_store=evidence_store
         )

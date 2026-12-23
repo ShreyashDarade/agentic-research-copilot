@@ -39,7 +39,8 @@ ingress:
 backup:
   schedule: "17 2 * * *"
   keepDays: 14
-  storage: 5Gi
+  # From deploy/kubernetes/backup-volume.yaml. It stays when the app is uninstalled.
+  volumeClaim: research-backups
 
 # Needs the Prometheus Operator, for example from kube-prometheus-stack.
 monitoring:

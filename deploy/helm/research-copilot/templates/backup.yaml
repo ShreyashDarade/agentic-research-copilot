@@ -1,17 +1,5 @@
 # Daily copy of the database on a volume of its own. Restore one with:
 #   pg_restore --clean --if-exists --dbname="$DATABASE_URL" /backups/<file>
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: {{ .Release.Name }}-backups
-  annotations:
-    # Uninstalling the app must not delete the backups.
-    helm.sh/resource-policy: keep
-spec:
-  accessModes: [ReadWriteOnce]
-  resources:
-    requests: {storage: {{ .Values.backup.storage }}}
----
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -49,4 +37,4 @@ spec:
                 - {name: backups, mountPath: /backups}
           volumes:
             - name: backups
-              persistentVolumeClaim: {claimName: {{ .Release.Name }}-backups}
+              persistentVolumeClaim: {claimName: {{ .Values.backup.volumeClaim }}}
