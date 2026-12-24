@@ -1,0 +1,18 @@
+{
+  "files": [
+    ".dockerignore",
+    ".gitignore",
+    "app/agents/workflow/formatting.py",
+    "app/agents/workflow/nodes/extract.py",
+    "app/agents/workflow/nodes/review_plan.py",
+    "app/dashboard/static/htmx.min.js",
+    "app/dashboard/templates/error.html",
+    "app/dashboard/templates/evidence_passage.html",
+    "app/dashboard/templates/models.html",
+    "app/dashboard/templates/run_progress.html",
+    "app/database/__init__.py",
+    "app/database/models/runs.py",
+    "app/retrieval/embeddings.py",
+    "app/retrieval/store.py"
+  ]
+}
