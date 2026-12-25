@@ -10,4 +10,3 @@ def review_plan(state: ResearchState, runtime: Runtime[WorkflowServices]) -> Res
         return {}
     questions: list[str] = interrupt({"action": "review_plan"})
     return {"questions": questions}
- 

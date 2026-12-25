@@ -16,4 +16,3 @@ class LocalEmbeddings(Embeddings):
     def embed_query(self, text: str) -> list[float]:
         vector: list[float] = next(iter(self._model.query_embed(text))).tolist()
         return vector
- 

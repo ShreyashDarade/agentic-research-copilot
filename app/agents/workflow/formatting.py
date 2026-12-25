@@ -26,4 +26,3 @@ def format_references(evidence: Iterable[Evidence]) -> str:
         f"[{', '.join(evidence_ids)}]"
         for (title, url), evidence_ids in evidence_ids_by_source.items()
     )
- 
