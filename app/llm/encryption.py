@@ -15,3 +15,4 @@ def decrypt_api_key(encrypted_api_key: str) -> str:
 
 def _fernet() -> Fernet:
     return Fernet(get_settings().encryption_key.get_secret_value())
+ 

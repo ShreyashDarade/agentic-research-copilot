@@ -1,3 +1,21 @@
 {
-  "files": []
+  "files": [
+    "app/agents/workflow/nodes/__init__.py",
+    "app/agents/workflow/nodes/write.py",
+    "app/api/__init__.py",
+    "app/api/files.py",
+    "app/api/health.py",
+    "app/core/auth.py",
+    "app/dashboard/__init__.py",
+    "app/dashboard/static/fonts/outfit-OFL.txt",
+    "app/database/models/runs.py",
+    "app/llm/encryption.py",
+    "app/retrieval/store.py",
+    "app/schemas/files.py",
+    "deploy/alertmanager/status-page.yml",
+    "deploy/kubernetes/qdrant-values.yaml",
+    "deploy/prometheus/prometheus.yml",
+    "docs/research/notes/deep_research_features.md",
+    "docs/research/notes/rag_ingestion.md"
+  ]
 }
