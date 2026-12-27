@@ -14,4 +14,3 @@ inhibit_rules:
 
 receivers:
   - name: default
- 

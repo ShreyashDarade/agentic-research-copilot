@@ -23,4 +23,3 @@ scrape_configs:
         type: A
         port: 9100
         refresh_interval: 5s
- 

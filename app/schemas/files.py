@@ -12,4 +12,3 @@ class FileResponse(BaseModel):
     name: str
     content_type: str
     created_at: datetime
- 

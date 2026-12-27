@@ -12,4 +12,3 @@ router = APIRouter(prefix="/api/files", tags=["Files"])
 async def upload_file(file: UploadFile, service: FileServiceDependency) -> object:
     """Upload a PDF, text, Markdown or HTML file, then pass its ID when you start a run."""
     return await service.save(file)
- 

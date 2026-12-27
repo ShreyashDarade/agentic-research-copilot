@@ -33,4 +33,3 @@ async def write_report(state: ResearchState, runtime: Runtime[WorkflowServices])
         "report_body": body,
         "draft_report": f"# {state['topic']}\n\n{body}\n\n## Sources\n\n{references}\n",
     }
- 

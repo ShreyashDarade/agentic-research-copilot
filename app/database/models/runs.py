@@ -152,4 +152,3 @@ class FollowUp(Base):
     evidence: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     error_message: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utc_now)
- 

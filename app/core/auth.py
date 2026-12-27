@@ -36,4 +36,3 @@ def require_user(
 
 
 CurrentUser = Annotated[str, Depends(require_user)]
- 
