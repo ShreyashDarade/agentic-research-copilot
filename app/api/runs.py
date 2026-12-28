@@ -130,3 +130,4 @@ async def download_report(
 @router.delete("/{run_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_run(run_id: str, service: ResearchRunServiceDependency) -> None:
     await service.delete_run(run_id)
+ 

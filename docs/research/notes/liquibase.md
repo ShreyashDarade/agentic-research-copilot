@@ -319,3 +319,4 @@ if [ -f drift.postgresql.sql ] && grep -q '^-- *changeset' drift.postgresql.sql;
 ### Gaps
 - The grep gate and the no-difference output of `diff-changelog` were not executed; verify once with a deliberately drifted model before trusting it.
 - Diff behaviour for server defaults, FK `ON DELETE` actions and VARCHAR length on PostgreSQL was not confirmed.
+ 

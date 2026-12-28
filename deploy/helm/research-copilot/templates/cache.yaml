@@ -45,3 +45,4 @@ spec:
     app.kubernetes.io/component: cache
   ports:
     - {name: redis, port: 6379, targetPort: redis}
+ 

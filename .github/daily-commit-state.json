@@ -1,3 +1,14 @@
 {
-  "files": []
+  "files": [
+    ".dockerignore",
+    ".pre-commit-config.yaml",
+    "app/api/runs.py",
+    "app/core/__init__.py",
+    "app/database/__init__.py",
+    "app/schemas/__init__.py",
+    "app/web/__init__.py",
+    "deploy/helm/research-copilot/templates/backup.yaml",
+    "deploy/helm/research-copilot/templates/cache.yaml",
+    "docs/research/notes/liquibase.md"
+  ]
 }
