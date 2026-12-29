@@ -11,4 +11,3 @@ repos:
         entry: uv run ruff format .
         language: system
         pass_filenames: false
- 
