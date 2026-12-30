@@ -21,3 +21,4 @@ def render_markdown(text: str, anchor_prefix: str = "") -> Markup:
         return f'<span class="citation">[{", ".join(links)}]</span>'
 
     return Markup(_CITATION.sub(link, html))  # noqa: S704
+ 
