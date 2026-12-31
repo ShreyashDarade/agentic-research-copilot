@@ -1,17 +1,3 @@
 {
-  "files": [
-    ".gitignore",
-    "README.md",
-    "app/__init__.py",
-    "app/agents/workflow/nodes/verify.py",
-    "app/core/config.py",
-    "app/dashboard/markdown.py",
-    "app/dashboard/templates/run_list.html",
-    "app/database/models/__init__.py",
-    "app/llm/factory.py",
-    "app/services/files.py",
-    "app/web/claude_fetcher.py",
-    "deploy/helm/research-copilot/templates/backup.yaml",
-    "deploy/kubernetes/backup-volume.yaml"
-  ]
+  "files": []
 }

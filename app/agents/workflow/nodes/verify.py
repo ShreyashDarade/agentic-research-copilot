@@ -38,4 +38,3 @@ async def verify_claims(state: ResearchState, runtime: Runtime[WorkflowServices]
         for claim in uncited
     )
     return {"claims": verified}
- 

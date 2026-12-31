@@ -38,4 +38,3 @@ spec:
           volumes:
             - name: backups
               persistentVolumeClaim: {claimName: {{ .Values.backup.volumeClaim }}}
- 

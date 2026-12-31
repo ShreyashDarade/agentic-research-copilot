@@ -62,4 +62,3 @@ def _keep_usable_models(provider: ProviderName, model_ids: list[str], api_key: s
         if profile.get("tool_calling") and profile.get("structured_output"):
             usable.append(model_id)
     return usable
- 

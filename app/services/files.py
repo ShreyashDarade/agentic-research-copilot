@@ -60,4 +60,3 @@ def get_file_service(session: SessionDependency) -> FileService:
 
 
 FileServiceDependency = Annotated[FileService, Depends(get_file_service)]
- 

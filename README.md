@@ -168,4 +168,3 @@ uv run mypy app
 CI runs both and applies and rolls back every migration. It also starts the app with Docker Compose and on a four-machine Kubernetes cluster, then kills parts of each to check that the app survives.
 
 The `Daily Commit` workflow adds one trailing space to 10 to 20 random files, and the next run removes it. `.github/daily-commit-state.json` records which files currently have the space.
- 

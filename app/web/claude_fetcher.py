@@ -72,4 +72,3 @@ def _read_fetched_pages(message: BaseMessage) -> list[SourceDocument]:
             title = (page.get("title") or url)[:500]
             documents.append(SourceDocument(url, title, source["data"], "url"))
     return documents
- 
