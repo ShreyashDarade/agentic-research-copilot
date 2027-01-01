@@ -81,3 +81,4 @@ async def research_sources(
     except TimeoutError:
         logger.warning("source_research_timed_out", pages_read=len(session.sources.documents))
     return session.sources
+ 

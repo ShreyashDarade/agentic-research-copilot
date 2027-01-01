@@ -1,3 +1,24 @@
 {
-  "files": []
+  "files": [
+    ".dockerignore",
+    ".gitignore",
+    "app/agents/researcher/agent.py",
+    "app/agents/researcher/prompts.py",
+    "app/agents/workflow/__init__.py",
+    "app/agents/workflow/nodes/review_plan.py",
+    "app/agents/workflow/nodes/review_report.py",
+    "app/agents/workflow/outputs.py",
+    "app/api/__init__.py",
+    "app/core/auth.py",
+    "app/dashboard/templates/error.html",
+    "app/dashboard/templates/run_progress.html",
+    "app/database/__init__.py",
+    "app/llm/__init__.py",
+    "app/schemas/__init__.py",
+    "app/web/page_fetcher.py",
+    "deploy/alertmanager/slack.yml",
+    "deploy/helm/research-copilot/values.yaml",
+    "deploy/kubernetes/postgres.yaml",
+    "docs/research/notes/agent_runtime.md"
+  ]
 }
