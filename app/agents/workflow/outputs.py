@@ -25,4 +25,3 @@ class ExtractedClaims(BaseModel):
 class ClaimVerdict(BaseModel):
     reason: str = Field(description="One sentence comparing the claim with the evidence")
     status: Literal["supported", "weakly_supported", "unsupported"]
- 

@@ -20,4 +20,3 @@ documentation, standards and papers. Skip pages that only repeat others.
 
 Then reply in at most 100 words: which pages you read, what they answer, and what is still \
 missing. Report only what the pages say."""
- 

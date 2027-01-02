@@ -46,4 +46,3 @@ backup:
 monitoring:
   enabled: false
   alertmanagerUrl: ""
- 

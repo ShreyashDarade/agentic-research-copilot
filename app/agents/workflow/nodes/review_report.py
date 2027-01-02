@@ -13,4 +13,3 @@ def review_report(state: ResearchState) -> ResearchState:
         "reviews": state.get("reviews", 0) + 1,
         "final_report": state["draft_report"] if review["decision"] == "approve" else None,
     }
- 

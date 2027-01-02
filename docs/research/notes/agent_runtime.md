@@ -205,4 +205,3 @@ For free local tracing use Arize Phoenix (one container/process, SQLite or Postg
 
 ### Gaps
 - LangSmith trace retention on the free tier not checked.
- 
